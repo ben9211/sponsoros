@@ -1,0 +1,3603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SponsorOS | Immigrant Career OS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="description" content="SponsorOS – Immigrant Career OS for UK visa sponsorship jobs. Simple, ADHD-friendly tools to manage outreach, CVs, and job targeting in one place.">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --bg-soft: #ffffff;
+      --bg-softer: #eef1f7;
+      --text: #111827;
+      --text-soft: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --accent-strong: #1d4ed8;
+      --border-subtle: #e5e7eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --shadow-soft: 0 14px 30px rgba(15, 23, 42, 0.12);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+    }
+
+    /* explicit but neutral light theme hook */
+    body.theme-light {
+      /* use default :root variables */
+    }
+
+    body.theme-dark {
+      --bg: #020617;
+      --bg-soft: #020617;
+      --bg-softer: #020617;
+      --text: #e5e7eb;
+      --text-soft: #9ca3af;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --accent-strong: #0ea5e9;
+      --border-subtle: #1f2937;
+      --danger: #f97373;
+      --success: #22c55e;
+      --shadow-soft: 0 18px 38px rgba(15, 23, 42, 0.8);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background: radial-gradient(circle at top, rgba(37,99,235,0.12), transparent 55%),
+                  radial-gradient(circle at bottom, rgba(56,189,248,0.12), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      max-height: none;
+      background: linear-gradient(135deg, rgba(15,23,42,0.85), rgba(15,23,42,0.65)) border-box;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-inner {
+      background: radial-gradient(circle at top left, rgba(148,163,184,0.16), transparent 60%),
+                  radial-gradient(circle at bottom right, rgba(37,99,235,0.18), transparent 65%),
+                  var(--bg-soft);
+      border-radius: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 18px 14px;
+    }
+
+    /* HEADER */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 4px 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 0%, #f97316, #ea580c 40%, #c2410c 80%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(249,115,22,0.5);
+      overflow: hidden;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-text-main {
+      font-weight: 650;
+      font-size: 17px;
+      letter-spacing: 0.02em;
+      color: #f9fafb;
+    }
+
+    .brand-text-sub {
+      font-size: 11px;
+      color: rgba(209,213,219,0.85);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(15,23,42,0.75);
+      color: rgba(249,250,251,0.9);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34,197,94,0.35);
+    }
+
+    .mode-toggle {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148,163,184,0.6);
+      background: radial-gradient(circle at top, rgba(15,23,42,0.85), rgba(15,23,42,0.95));
+      color: #e5e7eb;
+      padding: 4px 10px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .mode-toggle span {
+      font-size: 14px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148,163,184,0.5);
+      background: rgba(15,23,42,0.8);
+      color: #e5e7eb;
+      font-size: 11px;
+      cursor: default;
+    }
+
+    .user-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg,#22c55e,#16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #ecfdf5;
+    }
+
+    /* MAIN LAYOUT */
+    .app-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 880px) {
+      .app-main {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+    }
+
+    /* LEFT COLUMN */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-card {
+      background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(15,23,42,0.9));
+      border-radius: 18px;
+      padding: 12px 12px 10px;
+      color: #e5e7eb;
+      box-shadow: 0 10px 26px rgba(15,23,42,0.7);
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .summary-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .summary-sub {
+      font-size: 11px;
+      color: rgba(209,213,219,0.8);
+      margin-top: 2px;
+    }
+
+    .summary-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-pill {
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: rgba(15,23,42,0.8);
+      border: 1px solid rgba(55,65,81,0.8);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: rgba(249,250,251,0.9);
+    }
+
+    .summary-metrics {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .metric {
+      flex: 1;
+    }
+
+    .metric-label {
+      color: rgba(148,163,184,0.95);
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      margin-top: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .metric-value span {
+      font-size: 11px;
+      color: rgba(209,213,219,0.8);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    .summary-week {
+      margin-top: 8px;
+      font-size: 11px;
+      color: rgba(209,213,219,0.9);
+    }
+
+    .nav-card {
+      background: rgba(15,23,42,0.95);
+      border-radius: 18px;
+      padding: 10px 8px 8px;
+      border: 1px solid rgba(31,41,55,0.9);
+    }
+
+    .nav-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(148,163,184,0.9);
+      margin: 0 2px 4px;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .nav-btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: rgba(15,23,42,0.95);
+      color: rgba(243,244,246,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nav-icon {
+      font-size: 14px;
+    }
+
+    .nav-meta {
+      font-size: 10px;
+      color: rgba(148,163,184,0.9);
+    }
+
+    .nav-btn-active {
+      background: radial-gradient(circle at top left, rgba(59,130,246,0.4), rgba(37,99,235,0.9));
+      border-color: rgba(191,219,254,0.95);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn-active .nav-meta {
+      color: rgba(219,234,254,0.95);
+    }
+
+    .nav-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      color: rgba(243,244,246,0.9);
+      border: 1px solid rgba(148,163,184,0.6);
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      background: rgba(15,23,42,0.96);
+      border-radius: 18px;
+      padding: 10px 10px 8px;
+      border: 1px solid rgba(30,64,175,0.85);
+      box-shadow: 0 16px 32px rgba(15,23,42,0.9);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      height: 100%;
+      overflow: auto;
+      padding: 6px 6px 4px;
+    }
+
+    .screen-active {
+      display: block;
+    }
+
+    .screen-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .screen-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .screen-subtitle {
+      font-size: 11px;
+      color: rgba(148,163,184,0.95);
+      margin-top: 2px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .tag-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(55,65,81,0.9);
+      color: rgba(209,213,219,0.95);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+
+    /* Onboarding banner */
+    .onboard-banner {
+      margin-bottom: 8px;
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 11px;
+      color: rgba(209,213,219,0.95);
+      display: none;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .onboard-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .onboard-text {
+      font-size: 11px;
+      color: rgba(148,163,184,0.95);
+    }
+
+    @media (max-width: 768px) {
+      .onboard-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Visa timeline bar */
+    .visa-bar {
+      border-radius: 12px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.98);
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: #e5e7eb;
+    }
+
+    .visa-bar-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .visa-zone-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .visa-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(31,41,55,0.9);
+      overflow: hidden;
+    }
+
+    .visa-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .visa-bar-fill.comfort {
+      background: linear-gradient(90deg,#22c55e,#4ade80);
+    }
+
+    .visa-bar-fill.focus {
+      background: linear-gradient(90deg,#3b82f6,#2563eb);
+    }
+
+    .visa-bar-fill.urgent {
+      background: linear-gradient(90deg,#f97373,#ef4444);
+    }
+
+    .visa-zone-pill.comfort {
+      border-color: rgba(74,222,128,0.9);
+      color: #bbf7d0;
+    }
+
+    .visa-zone-pill.focus {
+      border-color: rgba(129,140,248,0.9);
+      color: #c7d2fe;
+    }
+
+    .visa-zone-pill.urgent {
+      border-color: rgba(252,165,165,0.9);
+      color: #fecaca;
+    }
+
+    /* Dashboard */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.5fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 880px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top, rgba(15,23,42,0.98), rgba(15,23,42,0.95));
+      border-radius: 16px;
+      border: 1px solid rgba(30,64,175,0.6);
+      padding: 10px;
+      color: #e5e7eb;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .card-sub {
+      font-size: 10px;
+      color: rgba(148,163,184,0.9);
+    }
+
+    .kpi-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .kpi-pill {
+      flex: 1;
+      padding: 6px 7px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.8);
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      color: rgba(148,163,184,0.9);
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .trend-good {
+      font-size: 10px;
+      color: #22c55e;
+    }
+
+    .trend-bad {
+      font-size: 10px;
+      color: #f97373;
+    }
+
+    .small-chart {
+      display: flex;
+      gap: 3px;
+      margin-top: 5px;
+      align-items: flex-end;
+      height: 40px;
+    }
+
+    .small-bar {
+      flex: 1;
+      border-radius: 50px;
+      background: linear-gradient(180deg, #38bdf8, #1d4ed8);
+      opacity: 0.8;
+    }
+
+    .small-bar.muted {
+      opacity: 0.35;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .qa-btn {
+      border-radius: 12px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.98);
+      color: #e5e7eb;
+      font-size: 11px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    .qa-btn span:first-child {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .qa-icon {
+      font-size: 13px;
+    }
+
+    .qa-btn:hover {
+      background: rgba(30,64,175,0.85);
+      border-color: rgba(191,219,254,0.9);
+      transform: translateY(-1px);
+    }
+
+    .template-mini-list {
+      margin-top: 4px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .template-mini-item {
+      font-size: 11px;
+      padding: 5px 6px;
+      border-radius: 10px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .template-mini-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .template-mini-tag {
+      font-size: 10px;
+      color: rgba(148,163,184,0.9);
+    }
+
+    .weekly-card {
+      margin-top: 8px;
+      padding: 7px 8px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.9);
+      border: 1px dashed rgba(55,65,81,0.9);
+      font-size: 11px;
+    }
+
+    .weekly-title {
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .weekly-body {
+      margin-bottom: 4px;
+      color: rgba(209,213,219,0.9);
+    }
+
+    /* Templates screen */
+    .layout-split {
+      display: grid;
+      grid-template-columns: 190px minmax(0,1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 880px) {
+      .layout-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .list-panel {
+      background: rgba(15,23,42,0.96);
+      border-radius: 14px;
+      border: 1px solid rgba(55,65,81,0.9);
+      padding: 8px;
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .list-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: rgba(148,163,184,0.9);
+    }
+
+    .list-count {
+      font-size: 10px;
+      color: rgba(156,163,175,0.9);
+    }
+
+    .list-item {
+      border-radius: 12px;
+      padding: 6px 7px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 11px;
+      color: #e5e7eb;
+      margin-bottom: 5px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: minmax(0,1fr) auto;
+      gap: 4px 6px;
+      align-items: center;
+    }
+
+    .list-item.active {
+      border-color: rgba(59,130,246,0.95);
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.7);
+      background: radial-gradient(circle at top left, rgba(59,130,246,0.5), rgba(15,23,42,0.98));
+    }
+
+    .list-item-main {
+      overflow: hidden;
+    }
+
+    .list-item-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .list-item-meta {
+      font-size: 10px;
+      color: rgba(148,163,184,0.95);
+    }
+
+    .list-item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      align-items: flex-end;
+    }
+
+    .list-item-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(55,65,81,0.9);
+    }
+
+    .small-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.8);
+      background: rgba(15,23,42,0.96);
+      color: #e5e7eb;
+      font-size: 10px;
+      padding: 3px 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: rgba(191,219,254,0.95);
+      font-size: 10px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      color: #ffffff;
+    }
+
+    .editor-panel {
+      background: rgba(15,23,42,0.96);
+      border-radius: 14px;
+      border: 1px solid rgba(55,65,81,0.9);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 11px;
+      color: rgba(209,213,219,0.9);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 9px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.98);
+      color: #e5e7eb;
+      font-size: 12px;
+      padding: 6px 7px;
+      outline: none;
+      resize: vertical;
+    }
+
+    textarea {
+      min-height: 90px;
+      max-height: 220px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(107,114,128,0.9);
+    }
+
+    .editor-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .primary-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(191,219,254,0.95);
+      background: linear-gradient(135deg,#3b82f6,#2563eb);
+      color: #f9fafb;
+      font-size: 11px;
+      padding: 6px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 22px rgba(37,99,235,0.7);
+    }
+
+    .text-muted {
+      font-size: 10px;
+      color: rgba(148,163,184,0.95);
+    }
+
+    /* CV AI */
+    .cv-grid {
+      display: grid;
+      grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 880px) {
+      .cv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .pill-toggle {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.96);
+      font-size: 10px;
+      color: rgba(209,213,219,0.9);
+      cursor: pointer;
+    }
+
+    .pill-toggle.active {
+      border-color: rgba(59,130,246,0.95);
+      background: rgba(37,99,235,0.95);
+      color: #f9fafb;
+    }
+
+    .cv-output {
+      background: rgba(15,23,42,0.98);
+      border-radius: 12px;
+      border: 1px dashed rgba(55,65,81,0.9);
+      padding: 8px 9px;
+      font-size: 11px;
+      color: rgba(209,213,219,0.95);
+      white-space: pre-line;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    /* Sectors */
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 4px 0 6px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.98);
+      color: rgba(209,213,219,0.9);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: rgba(59,130,246,0.95);
+      background: rgba(37,99,235,0.95);
+      color: #f9fafb;
+    }
+
+    .sector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .sector-card {
+      border-radius: 12px;
+      padding: 7px 8px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 11px;
+    }
+
+    .sector-name {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .sector-meta {
+      font-size: 10px;
+      color: rgba(148,163,184,0.95);
+      margin-bottom: 2px;
+    }
+
+    .sector-roles {
+      font-size: 10px;
+      color: rgba(209,213,219,0.92);
+    }
+
+    /* Profile / Upload */
+    .upload-box {
+      border-radius: 14px;
+      border: 1px dashed rgba(107,114,128,0.9);
+      background: rgba(15,23,42,0.98);
+      padding: 12px;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(209,213,219,0.95);
+      cursor: pointer;
+    }
+
+    .upload-box strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .upload-info {
+      margin-top: 6px;
+      font-size: 10px;
+      color: rgba(148,163,184,0.95);
+      text-align: left;
+    }
+
+    .profile-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .profile-card-mini {
+      border-radius: 12px;
+      padding: 7px 8px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 11px;
+      color: rgba(209,213,219,0.95);
+    }
+
+    .profile-label {
+      font-size: 10px;
+      color: rgba(148,163,184,0.95);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .profile-value {
+      font-size: 11px;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .check-item-label {
+      font-size: 11px;
+      color: rgba(209,213,219,0.95);
+      display: flex;
+      gap: 5px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+
+    .check-item-label input {
+      margin-top: 2px;
+    }
+
+    .checklist-summary {
+      margin-top: 5px;
+      font-size: 10px;
+      color: rgba(148,163,184,0.95);
+    }
+
+    /* Helpers */
+    .helper-note {
+      font-size: 10px;
+      color: rgba(148,163,184,0.95);
+      margin-top: 4px;
+    }
+
+    .helper-result {
+      margin-top: 6px;
+      font-size: 11px;
+      padding: 6px 7px;
+      border-radius: 10px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(55,65,81,0.9);
+      white-space: pre-line;
+    }
+
+    /* Interview story bank */
+    .story-output {
+      background: rgba(15,23,42,0.98);
+      border-radius: 12px;
+      border: 1px dashed rgba(55,65,81,0.9);
+      padding: 8px 9px;
+      font-size: 11px;
+      color: rgba(209,213,219,0.95);
+      white-space: pre-line;
+      max-height: 200px;
+      overflow: auto;
+      margin-top: 4px;
+    }
+
+    /* FOOTER */
+    .app-footer {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(148,163,184,0.9);
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.3);
+    }
+
+    .footer-right {
+      display: flex;
+      gap: 8px;
+    }
+
+    .footer-link {
+      text-decoration: none;
+      color: rgba(148,163,184,0.95);
+    }
+
+    .footer-link:hover {
+      color: rgba(248,250,252,0.95);
+    }
+
+    /* Start project CTA button */
+    .start-project-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f9fafb;
+      background: linear-gradient(135deg,#6366f1,#3b82f6,#22c55e);
+      box-shadow: 0 16px 32px rgba(15,23,42,0.9);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 50;
+    }
+
+    .start-project-btn span:first-child {
+      font-size: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .start-project-btn {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        bottom: 14px;
+        width: 90%;
+        justify-content: center;
+      }
+
+      .app-inner {
+        padding: 12px 10px 10px;
+      }
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 70;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: rgba(15,23,42,0.98);
+      border-radius: 16px;
+      border: 1px solid rgba(59,130,246,0.8);
+      padding: 14px 16px;
+      max-width: 360px;
+      width: 90%;
+      color: #e5e7eb;
+      box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .modal-text {
+      font-size: 11px;
+      color: rgba(148,163,184,0.95);
+      margin-bottom: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-actions a {
+      text-decoration: none;
+    }
+
+    .modal-btn {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(191,219,254,0.95);
+      background: linear-gradient(135deg,#3b82f6,#2563eb);
+      color: #f9fafb;
+      padding: 7px 10px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .modal-btn.secondary {
+      border-color: rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.96);
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      color: rgba(148,163,184,0.95);
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      background: rgba(15,23,42,0.95);
+      color: #e5e7eb;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid rgba(55,65,81,0.9);
+      box-shadow: 0 10px 24px rgba(15,23,42,0.8);
+      opacity: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .toast.toast-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Focus outlines */
+    .nav-btn:focus-visible,
+    .qa-btn:focus-visible,
+    .small-btn:focus-visible,
+    .primary-btn:focus-visible,
+    .chip:focus-visible,
+    .mode-toggle:focus-visible,
+    .start-project-btn:focus-visible,
+    .icon-btn:focus-visible {
+      outline: 2px solid rgba(191,219,254,0.95);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.9);
+    }
+  </style>
+</head>
+<body class="theme-light">
+  <div class="app-shell">
+    <div class="app-inner">
+      <!-- HEADER -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-logo">
+            <img src="https://bhenmedia.com/website-storage/2025/11/unnamed_resized-removebg-preview.png" alt="BhenMedia Logo">
+          </div>
+          <div>
+            <div class="brand-text-main">SponsorOS</div>
+            <div class="brand-text-sub">Immigrant Career OS for UK visa jobs</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="pill">
+            <div class="pill-dot"></div>
+            <span>All tools in one tab · UK immigrants</span>
+          </div>
+          <button id="modeToggle" class="mode-toggle" type="button">
+            <span>🌙</span> <span>Night</span>
+          </button>
+          <div class="user-chip">
+            <div class="user-avatar">EU</div>
+            <span>Ebuka · Pilot user</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN -->
+      <div class="app-main">
+        <!-- LEFT PANEL -->
+        <aside class="left-panel">
+          <section class="summary-card">
+            <div class="summary-top">
+              <div>
+                <div class="summary-title">Today’s plan, one glance</div>
+                <div class="summary-sub">Save templates · Tune CV · Send smart emails</div>
+              </div>
+            </div>
+
+            <div class="summary-pills">
+              <div class="summary-pill">
+                <span>📨</span><span id="pillTemplates">0 templates saved</span>
+              </div>
+              <div class="summary-pill">
+                <span>📁</span><span id="pillCvStatus">No CV uploaded yet</span>
+              </div>
+              <div class="summary-pill">
+                <span>🛟</span><span id="pillVisaZone">Visa zone: not set</span>
+              </div>
+              <div class="summary-pill">
+                <span>🏥</span><span>UK sectors that sponsor mapped</span>
+              </div>
+            </div>
+
+            <div class="summary-metrics">
+              <div class="metric">
+                <div class="metric-label">Warm Outreach</div>
+                <div class="metric-value">
+                  <span id="metricOutreach">0</span>
+                  <span>sent from this device</span>
+                </div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Template Slots</div>
+                <div class="metric-value">
+                  10 <span>max per user</span>
+                </div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Sponsor Sectors</div>
+                <div class="metric-value">
+                  9 <span>high-demand areas</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-week" id="summaryWeekText">
+              Weekly review: not set yet. Aim for a few good applications, not 30 rushed ones.
+            </div>
+          </section>
+
+          <section class="nav-card">
+            <div class="nav-label">Workspace</div>
+            <div class="nav-list">
+              <button class="nav-btn nav-btn-active" data-screen="dashboard">
+                <div class="nav-btn-left">
+                  <span class="nav-icon">🏠</span>
+                  <div>
+                    <div>Dashboard</div>
+                    <div class="nav-meta">Quick overview</div>
+                  </div>
+                </div>
+                <span class="nav-badge">Live</span>
+              </button>
+
+              <button class="nav-btn" data-screen="templates">
+                <div class="nav-btn-left">
+                  <span class="nav-icon">📨</span>
+                  <div>
+                    <div>Templates</div>
+                    <div class="nav-meta">Up to 10 saved emails</div>
+                  </div>
+                </div>
+                <span class="nav-badge" id="navTemplatesCount">0</span>
+              </button>
+
+              <button class="nav-btn" data-screen="cvai">
+                <div class="nav-btn-left">
+                  <span class="nav-icon">🤖</span>
+                  <div>
+                    <div>CV AI Helper</div>
+                    <div class="nav-meta">Match CV to a job</div>
+                  </div>
+                </div>
+                <span class="nav-badge">Focus</span>
+              </button>
+
+              <button class="nav-btn" data-screen="jobtools">
+                <div class="nav-btn-left">
+                  <span class="nav-icon">🛡️</span>
+                  <div>
+                    <div>Job & Email tools</div>
+                    <div class="nav-meta">Visa fit · scam check · explain</div>
+                  </div>
+                </div>
+                <span class="nav-badge">Helper</span>
+              </button>
+
+              <button class="nav-btn" data-screen="interview">
+                <div class="nav-btn-left">
+                  <span class="nav-icon">🎤</span>
+                  <div>
+                    <div>Interview bank</div>
+                    <div class="nav-meta">Stories & questions</div>
+                  </div>
+                </div>
+                <span class="nav-badge">Practice</span>
+              </button>
+
+              <button class="nav-btn" data-screen="sectors">
+                <div class="nav-btn-left">
+                  <span class="nav-icon">🏥</span>
+                  <div>
+                    <div>Sectors & Sponsors</div>
+                    <div class="nav-meta">Where visas are common</div>
+                  </div>
+                </div>
+                <span class="nav-badge">UK</span>
+              </button>
+
+              <button class="nav-btn" data-screen="profile">
+                <div class="nav-btn-left">
+                  <span class="nav-icon">👤</span>
+                  <div>
+                    <div>Profile & CV</div>
+                    <div class="nav-meta">Upload CV + basics</div>
+                  </div>
+                </div>
+                <span class="nav-badge">1 CV</span>
+              </button>
+            </div>
+          </section>
+        </aside>
+
+        <!-- RIGHT PANEL SCREENS -->
+        <section class="right-panel">
+          <!-- DASHBOARD -->
+          <div id="screen-dashboard" class="screen screen-active">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">Dashboard</div>
+                <div class="screen-subtitle">Simple view of your outreach and CV prep</div>
+              </div>
+              <div class="tag-row">
+                <div class="tag-pill"><span class="tag-dot"></span> ADHD-friendly · low clutter</div>
+              </div>
+            </div>
+
+            <!-- Onboarding banner -->
+            <div id="onboardBanner" class="onboard-banner">
+              <div>
+                <div class="onboard-title">Quick start for this week</div>
+                <div class="onboard-text">
+                  Step 1: Save one outreach template. Step 2: Upload your master CV. Step 3: Set your visa date. That’s enough to get moving.
+                </div>
+              </div>
+              <button id="btnOnboardDone" class="small-btn" type="button">Got it</button>
+            </div>
+
+            <!-- Visa timeline -->
+            <div class="visa-bar">
+              <div class="visa-bar-main">
+                <span id="visaLabel">Visa time left: not set</span>
+                <span id="visaZone" class="visa-zone-pill">Set your visa date in Profile</span>
+              </div>
+              <div class="visa-bar-track">
+                <div id="visaBarFill" class="visa-bar-fill"></div>
+              </div>
+            </div>
+
+            <div class="dash-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Outreach health</div>
+                    <div class="card-sub">You control the pace</div>
+                  </div>
+                  <div class="card-sub">Sandbox metrics for now</div>
+                </div>
+                <div class="kpi-row">
+                  <div class="kpi-pill">
+                    <div class="kpi-label">Templates ready</div>
+                    <div class="kpi-value"><span id="dashTemplatesReady">0</span></div>
+                    <div class="trend-good">Goal: 3–5 solid templates</div>
+                  </div>
+                  <div class="kpi-pill">
+                    <div class="kpi-label">Saved CV versions</div>
+                    <div class="kpi-value">1</div>
+                    <div class="trend-good">Keep 1 master, adapt via AI</div>
+                  </div>
+                </div>
+                <div class="small-chart">
+                  <div class="small-bar" style="height: 20px;"></div>
+                  <div class="small-bar" style="height: 32px;"></div>
+                  <div class="small-bar muted" style="height: 14px;"></div>
+                  <div class="small-bar" style="height: 28px;"></div>
+                  <div class="small-bar muted" style="height: 10px;"></div>
+                </div>
+                <div class="quick-actions">
+                  <button class="qa-btn" data-go="templates">
+                    <span><span class="qa-icon">➕</span><span>New email template</span></span>
+                    <span>30–60 sec</span>
+                  </button>
+                  <button class="qa-btn" data-go="cvai">
+                    <span><span class="qa-icon">🎯</span><span>Match CV to job</span></span>
+                    <span>Paste JD</span>
+                  </button>
+                  <button class="qa-btn" data-go="sectors">
+                    <span><span class="qa-icon">🗺️</span><span>Browse sponsor sectors</span></span>
+                    <span>UK map</span>
+                  </button>
+                  <button class="qa-btn" data-go="profile">
+                    <span><span class="qa-icon">📤</span><span>Upload CV (Word/PDF)</span></span>
+                    <span>1 file</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Your templates (local preview)</div>
+                    <div class="card-sub">Stored in this browser for now</div>
+                  </div>
+                </div>
+                <div class="template-mini-list" id="dashTemplateMiniList">
+                  <!-- Filled by JS -->
+                </div>
+                <div class="card-sub" style="margin-top:6px;">
+                  Data here is just on this device. Later, a backend can sync it across web & mobile, and wire it into SES sending.
+                </div>
+
+                <div class="weekly-card">
+                  <div class="weekly-title">Weekly SponsorOS review</div>
+                  <div class="weekly-body" id="weeklySummaryText">
+                    This week summary will appear here once you mark weeks as done.
+                  </div>
+                  <button class="small-btn" id="btnMarkWeekDone" type="button">
+                    ✅ Mark this week as done
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TEMPLATES -->
+          <div id="screen-templates" class="screen">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">Email templates · Max 10 per user</div>
+                <div class="screen-subtitle">Keep messages short, clear, and personal. One tap to reuse.</div>
+              </div>
+              <div class="tag-row">
+                <div class="tag-pill">📨 For outreach by email</div>
+                <div class="tag-pill">🔐 Data: Browser only (for now)</div>
+              </div>
+            </div>
+
+            <div class="layout-split">
+              <!-- Template List -->
+              <div class="list-panel">
+                <div class="list-header">
+                  <div class="list-title">Saved templates</div>
+                  <div class="list-count"><span id="templatesCountLabel">0 of 10 used</span></div>
+                </div>
+                <div id="templatesList">
+                  <!-- Filled by JS -->
+                </div>
+                <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button id="btnAddTemplate" class="small-btn" type="button">➕ New template</button>
+                    <button id="btnExportTemplates" class="small-btn" type="button">⬇️ Export</button>
+                    <button id="btnImportTemplates" class="small-btn" type="button">⬆️ Import</button>
+                    <!-- accept both .json extension and application/json -->
+                    <input id="tplImportInput" type="file" accept=".json,application/json" style="display:none;">
+                  </div>
+                  <span class="text-muted">Tip: One for each sector you’re targeting.</span>
+                </div>
+              </div>
+
+              <!-- Template Editor -->
+              <div class="editor-panel">
+                <div class="input-row">
+                  <div style="flex: 2;">
+                    <label for="tplName">Template name</label>
+                    <input id="tplName" type="text" placeholder="e.g. NHS Data Analyst – warm intro">
+                  </div>
+                  <div style="flex: 1;">
+                    <label for="tplSector">Sector</label>
+                    <select id="tplSector">
+                      <option value="">Choose sector</option>
+                      <option>Healthcare & NHS</option>
+                      <option>Tech & Software</option>
+                      <option>Engineering & Construction</option>
+                      <option>Finance & Accounting</option>
+                      <option>Education</option>
+                      <option>Logistics & Warehousing</option>
+                      <option>Hospitality</option>
+                      <option>Social Care</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="input-row">
+                  <div style="flex: 1;">
+                    <label for="tplSubject">Subject line</label>
+                    <input id="tplSubject" type="text" placeholder="e.g. Data Analyst with NHS wait-time experience">
+                  </div>
+                </div>
+
+                <div>
+                  <label for="tplBody">Email body</label>
+                  <textarea id="tplBody" placeholder="Use {firstname}, {company}, {role} in the text for personalisation."></textarea>
+                </div>
+
+                <div class="editor-footer">
+                  <div class="text-muted" id="tplMessage">Select or create a template to edit.</div>
+                  <div style="display:flex; gap:6px;">
+                    <button id="btnDeleteTemplate" class="small-btn" type="button">
+                      🗑️ Delete
+                    </button>
+                    <button id="btnSaveTemplate" class="primary-btn" type="button">
+                      💾 Save template
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CV AI -->
+          <div id="screen-cvai" class="screen">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">CV AI Helper (planning UI)</div>
+                <div class="screen-subtitle">Paste a job. Get a CV outline tuned to that job.</div>
+              </div>
+              <div class="tag-row">
+                <div class="tag-pill">🤖 AI-assisted</div>
+                <div class="tag-pill">🧱 Backend needed for real calls</div>
+              </div>
+            </div>
+
+            <div class="cv-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Job description</div>
+                    <div class="card-sub">Paste the ad text here (or summary)</div>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="cvJobText">Job description</label>
+                  <textarea id="cvJobText" placeholder="Paste the job description here."></textarea>
+                </div>
+
+                <div class="input-row">
+                  <div style="flex:1;">
+                    <label>Level</label>
+                    <div class="pill-row" id="cvLevelRow">
+                      <button class="pill-toggle active" data-level="junior" type="button">Early career</button>
+                      <button class="pill-toggle" data-level="mid" type="button">Mid-level</button>
+                      <button class="pill-toggle" data-level="senior" type="button">Senior</button>
+                    </div>
+                  </div>
+                  <div style="flex:1;">
+                    <label>Sector focus</label>
+                    <select id="cvSector">
+                      <option>Tech & Software</option>
+                      <option>Healthcare & NHS</option>
+                      <option>Engineering & Construction</option>
+                      <option>Finance & Banking</option>
+                      <option>Education</option>
+                      <option>Social Care</option>
+                      <option>Logistics</option>
+                      <option>Hospitality</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="input-row">
+                  <div style="flex:1;">
+                    <label>CV style</label>
+                    <div class="pill-row" id="cvStyleRow">
+                      <button class="pill-toggle active" data-style="impact" type="button">Impact-first</button>
+                      <button class="pill-toggle" data-style="skills" type="button">Skills-first</button>
+                      <button class="pill-toggle" data-style="hybrid" type="button">Hybrid</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+                  <span class="text-muted">Later, this button will call an API that uses your real CV + this job text.</span>
+                  <button id="btnGenerateCv" class="primary-btn" type="button">
+                    ✨ Draft CV outline
+                  </button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Suggested CV outline</div>
+                    <div class="card-sub">Not real AI yet — placeholder logic so you see the flow.</div>
+                  </div>
+                </div>
+                <div id="cvOutput" class="cv-output">
+                  Paste a job, choose your level, then tap “Draft CV outline”.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- JOB & EMAIL HELPER -->
+          <div id="screen-jobtools" class="screen">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">Job & email helper</div>
+                <div class="screen-subtitle">Quick checks for visa fit, scam risks, and long emails.</div>
+              </div>
+              <div class="tag-row">
+                <div class="tag-pill">🧭 Guidance only</div>
+                <div class="tag-pill">📚 Not legal advice</div>
+              </div>
+            </div>
+
+            <div class="cv-grid">
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <div class="card-title">Visa & salary fit (high-level)</div>
+                      <div class="card-sub">Rough sense only. Always double-check official rules.</div>
+                    </div>
+                  </div>
+
+                  <div class="input-row">
+                    <div style="flex:1;">
+                      <label for="jobTitleFit">Job title</label>
+                      <input id="jobTitleFit" type="text" placeholder="e.g. Data Analyst">
+                    </div>
+                    <div style="flex:1;">
+                      <label for="jobSalaryFit">Salary (per year)</label>
+                      <input id="jobSalaryFit" type="text" placeholder="e.g. 38000">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="jobTextFit">Short job summary (optional)</label>
+                    <textarea id="jobTextFit" placeholder="Paste a short part of the advert here."></textarea>
+                  </div>
+
+                  <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+                    <span class="text-muted">This is only a guide, not legal or visa advice.</span>
+                    <button id="btnCheckJobFit" class="primary-btn" type="button">
+                      🔍 Check visa & salary fit
+                    </button>
+                  </div>
+
+                  <div id="jobFitResult" class="helper-result">
+                    Result will appear here.
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <div class="card-title">Scam & quality check</div>
+                      <div class="card-sub">Paste a job ad or email. We highlight basic red flags.</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="scamText">Job advert or email</label>
+                    <textarea id="scamText" placeholder="Paste text here. No data is sent to a server in this pilot."></textarea>
+                  </div>
+
+                  <div style="margin-top:6px; display:flex; justify-content:flex-end;">
+                    <button id="btnCheckScam" class="small-btn" type="button">
+                      🛡️ Run scam check
+                    </button>
+                  </div>
+
+                  <div id="scamResult" class="helper-result">
+                    Risk level and short notes will show here.
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Plain English explainer</div>
+                    <div class="card-sub">For long HR or official emails. Helps you see the main point.</div>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="plainTextInput">Paste email or text</label>
+                  <textarea id="plainTextInput" placeholder="Paste a long email or paragraph here."></textarea>
+                </div>
+
+                <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+                  <span class="text-muted">Future version will use real AI. This is a simple helper.</span>
+                  <button id="btnExplainPlain" class="primary-btn" type="button">
+                    ✂️ Explain in simple words
+                  </button>
+                </div>
+
+                <div id="plainResult" class="helper-result">
+                  Short summary and key actions will appear here.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTORS & SPONSORS -->
+          <div id="screen-sectors" class="screen">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">UK sponsor-heavy sectors (high-level)</div>
+                <div class="screen-subtitle">Quick map of where skilled worker visas are common. For planning only.</div>
+              </div>
+              <div class="tag-row">
+                <div class="tag-pill">📌 UK-focused</div>
+                <div class="tag-pill">📚 Not legal advice</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Filter by sector</div>
+                  <div class="card-sub">Tap 1–2 that match you best.</div>
+                </div>
+              </div>
+
+              <div class="chips-row" id="sectorChips">
+                <button class="chip active" data-sector="all" type="button">All</button>
+                <button class="chip" data-sector="health" type="button">Healthcare & NHS</button>
+                <button class="chip" data-sector="tech" type="button">Tech & Software</button>
+                <button class="chip" data-sector="eng" type="button">Engineering & Construction</button>
+                <button class="chip" data-sector="finance" type="button">Finance & Professional Services</button>
+                <button class="chip" data-sector="care" type="button">Social Care</button>
+                <button class="chip" data-sector="logistics" type="button">Logistics & Warehousing</button>
+                <button class="chip" data-sector="education" type="button">Education</button>
+                <button class="chip" data-sector="hospitality" type="button">Hospitality</button>
+              </div>
+
+              <div class="sector-grid" id="sectorGrid">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERVIEW & STORY BANK -->
+          <div id="screen-interview" class="screen">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">Interview & story bank</div>
+                <div class="screen-subtitle">Save short stories and link them to common interview questions.</div>
+              </div>
+              <div class="tag-row">
+                <div class="tag-pill">🎤 Story-based prep</div>
+                <div class="tag-pill">🧠 Helps when nervous</div>
+              </div>
+            </div>
+
+            <div class="layout-split">
+              <div class="list-panel">
+                <div class="list-header">
+                  <div class="list-title">Saved stories</div>
+                  <div class="list-count"><span id="storiesCountLabel">0 saved</span></div>
+                </div>
+                <div id="storiesList">
+                  <!-- Filled by JS -->
+                </div>
+                <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button id="btnAddStory" class="small-btn" type="button">➕ New story</button>
+                    <button id="btnExportStories" class="small-btn" type="button">⬇️ Export</button>
+                    <button id="btnImportStories" class="small-btn" type="button">⬆️ Import</button>
+                    <!-- accept both .json extension and application/json -->
+                    <input id="storiesImportInput" type="file" accept=".json,application/json" style="display:none;">
+                  </div>
+                  <span class="text-muted">Short 3–6 line stories are best.</span>
+                </div>
+              </div>
+
+              <div class="editor-panel">
+                <div class="input-row">
+                  <div style="flex: 2;">
+                    <label for="storyTitle">Story title</label>
+                    <input id="storyTitle" type="text" placeholder="e.g. Fixed reporting issue under pressure">
+                  </div>
+                  <div style="flex: 1;">
+                    <label for="storySkill">Main skill</label>
+                    <select id="storySkill">
+                      <option value="">Choose skill</option>
+                      <option value="teamwork">Teamwork</option>
+                      <option value="leadership">Leadership</option>
+                      <option value="customer">Customer service</option>
+                      <option value="problem">Problem solving</option>
+                      <option value="data">Data & analysis</option>
+                      <option value="adapt">Adaptability</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="storyBody">Short story (STAR style if possible)</label>
+                  <textarea id="storyBody" placeholder="What was the situation, what did you do, and what changed because of you?"></textarea>
+                </div>
+
+                <div class="editor-footer">
+                  <div class="text-muted" id="storyMessage">Select or create a story to edit.</div>
+                  <div style="display:flex; gap:6px;">
+                    <button id="btnDeleteStory" class="small-btn" type="button">
+                      🗑️ Delete
+                    </button>
+                    <button id="btnSaveStory" class="primary-btn" type="button">
+                      💾 Save story
+                    </button>
+                  </div>
+                </div>
+
+                <div class="story-output" id="storyQuestions">
+                  When you pick a skill and save a story, suggested questions will show here.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PROFILE & CV UPLOAD -->
+          <div id="screen-profile" class="screen">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">Profile, visa & master CV</div>
+                <div class="screen-subtitle">Upload one clean CV and set basic visa info for planning.</div>
+              </div>
+              <div class="tag-row">
+                <div class="tag-pill">📁 1 main CV file</div>
+                <div class="tag-pill">🔒 Stored locally in this pilot</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <label for="cvFileInput">Master CV upload</label>
+              <div id="cvUploadBox" class="upload-box">
+                <strong>Click to choose your CV (Word or PDF)</strong>
+                <span>We recommend one clean master CV. The AI helper then tunes wording per job.</span>
+              </div>
+              <input id="cvFileInput" type="file" accept=".pdf,.doc,.docx" style="display:none;">
+
+              <div id="cvUploadInfo" class="upload-info">
+                No file chosen yet.
+              </div>
+
+              <div class="profile-row">
+                <div class="profile-card-mini">
+                  <div class="profile-label">Profile summary</div>
+                  <div class="profile-value">
+                    Full stack WordPress · React · AI integration · Data-driven UX.  
+                    Immigrant-friendly tooling for UK roles.
+                  </div>
+                </div>
+                <div class="profile-card-mini">
+                  <div class="profile-label">Planned features</div>
+                  <div class="profile-value">
+                    • Secure login per user<br>
+                    • AES-encrypted CV storage<br>
+                    • One-click SES or Gmail send<br>
+                    • Multi-language support later
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-row" style="margin-top:10px;">
+                <div class="profile-card-mini">
+                  <div class="profile-label">Visa planner (info only)</div>
+                  <div class="profile-value">
+                    <div class="input-row">
+                      <div style="flex:1;">
+                        <label for="visaType">Visa type</label>
+                        <select id="visaType">
+                          <option value="">Select visa type</option>
+                          <option value="skilled">Skilled Worker</option>
+                          <option value="graduate">Graduate / PSW</option>
+                          <option value="student">Student</option>
+                          <option value="other">Other</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="input-row" style="margin-top:4px;">
+                      <div style="flex:1;">
+                        <label for="visaExpiry">Visa expiry date</label>
+                        <input id="visaExpiry" type="date">
+                      </div>
+                    </div>
+                    <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                      <span class="text-muted" id="visaInfoLine">Set your visa date to see a simple timeline on the dashboard.</span>
+                      <button id="btnSaveVisa" class="small-btn" type="button">
+                        💾 Save visa info
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="profile-card-mini">
+                  <div class="profile-label">Admin checklist (UK basics)</div>
+                  <div class="profile-value">
+                    <div class="checklist-grid">
+                      <label class="check-item-label">
+                        <input type="checkbox" id="check-bank">
+                        <span>UK bank account in your name</span>
+                      </label>
+                      <label class="check-item-label">
+                        <input type="checkbox" id="check-ni">
+                        <span>National Insurance number sorted</span>
+                      </label>
+                      <label class="check-item-label">
+                        <input type="checkbox" id="check-proof">
+                        <span>Proof of address (e.g. bill, bank letter)</span>
+                      </label>
+                      <label class="check-item-label">
+                        <input type="checkbox" id="check-gp">
+                        <span>Registered with a GP practice</span>
+                      </label>
+                      <label class="check-item-label">
+                        <input type="checkbox" id="check-refs">
+                        <span>2–3 references ready (names & contacts)</span>
+                      </label>
+                      <label class="check-item-label">
+                        <input type="checkbox" id="check-email">
+                        <span>Professional email for job search set</span>
+                      </label>
+                    </div>
+                    <div id="checklistSummary" class="checklist-summary">
+                      0 of 6 basics ticked.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- FOOTER -->
+      <footer class="app-footer">
+        <div class="footer-left">
+          <div class="footer-dot"></div>
+          <span>SponsorOS · Immigrant Career OS · Not legal or visa advice.</span>
+        </div>
+        <div class="footer-right">
+          <a href="https://bhenmedia.com" class="footer-link" target="_blank">BhenMedia.com</a>
+          <a href="https://linkedin.com/in/ebukaumeh" class="footer-link" target="_blank">LinkedIn</a>
+        </div>
+      </footer>
+
+      <!-- Floating CTA + modal + toast -->
+      <button id="startProjectBtn" class="start-project-btn" type="button">
+        <span>✨</span><span>Start your SponsorOS pilot</span>
+      </button>
+
+      <div id="contactModal" class="modal-overlay" aria-hidden="true">
+        <div class="modal">
+          <div class="modal-header">
+            <div class="modal-title">Start your SponsorOS project</div>
+            <button id="modalCloseBtn" class="modal-close" type="button">✕</button>
+          </div>
+          <div class="modal-text">
+            Book a short call to walk through your CV, visa timeline and how SponsorOS can support your UK job search.
+          </div>
+          <div class="modal-actions">
+            <a href="mailto:benedict.umeh@bhenmedia.com?subject=SponsorOS%20pilot%20request&body=Hi%20Benedict,%0D%0A%0D%0AI%E2%80%99d%20like%20to%20book%20a%20SponsorOS%20setup%20call.%0D%0A%0D%0ARegards," target="_blank">
+              <div class="modal-btn">📧 Email Benedict</div>
+            </a>
+            <a href="https://wa.me/447493363351?text=Hi%20Benedict,%20I%E2%80%99d%20like%20to%20see%20SponsorOS%20in%20action." target="_blank">
+              <div class="modal-btn secondary">💬 WhatsApp chat</div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      // -----------------------------
+      // TOAST HELPER
+      // -----------------------------
+      let toastTimeout;
+      function showToast(message) {
+        const toastEl = document.getElementById('toast');
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add('toast-visible');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.remove('toast-visible');
+        }, 3000);
+      }
+
+      // -----------------------------
+      // THEME TOGGLE (DAY / NIGHT)
+      // -----------------------------
+      (function initTheme() {
+        const body = document.body;
+        const toggle = document.getElementById('modeToggle');
+        if (!toggle) return;
+        const saved = (() => {
+          try {
+            return localStorage.getItem('ico-theme') || 'light';
+          } catch {
+            return 'light';
+          }
+        })();
+
+        function applyTheme(t) {
+          if (t === 'dark') {
+            body.classList.add('theme-dark');
+            body.classList.remove('theme-light');
+            toggle.innerHTML = '<span>☀️</span><span>Day</span>';
+          } else {
+            body.classList.remove('theme-dark');
+            body.classList.add('theme-light');
+            toggle.innerHTML = '<span>🌙</span><span>Night</span>';
+          }
+          try {
+            localStorage.setItem('ico-theme', t);
+          } catch {
+            // ignore
+          }
+        }
+
+        applyTheme(saved);
+
+        toggle.addEventListener('click', () => {
+          const next = body.classList.contains('theme-dark') ? 'light' : 'dark';
+          applyTheme(next);
+        });
+      })();
+
+      // -----------------------------
+      // NAVIGATION BETWEEN SCREENS
+      // -----------------------------
+      const navButtons = document.querySelectorAll('.nav-btn');
+      const screens = document.querySelectorAll('.screen');
+
+      function showScreen(name) {
+        screens.forEach(s => {
+          s.classList.toggle('screen-active', s.id === 'screen-' + name);
+        });
+        navButtons.forEach(btn => {
+          btn.classList.toggle('nav-btn-active', btn.dataset.screen === name);
+        });
+        try {
+          localStorage.setItem('ico-last-screen', name);
+        } catch {
+          // ignore
+        }
+      }
+
+      navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!btn.dataset.screen) return;
+          showScreen(btn.dataset.screen);
+        });
+      });
+
+      document.querySelectorAll('.qa-btn').forEach(btn => {
+        const go = btn.dataset.go;
+        if (!go) return;
+        btn.addEventListener('click', () => showScreen(go));
+      });
+
+      // Apply last screen on load
+      (function initScreen() {
+        let initial = 'dashboard';
+        try {
+          const saved = localStorage.getItem('ico-last-screen');
+          if (saved) initial = saved;
+        } catch {
+          initial = 'dashboard';
+        }
+        showScreen(initial);
+      })();
+
+      // -----------------------------
+      // TEMPLATE STORAGE (localStorage)
+      // -----------------------------
+      const TEMPLATES_KEY = 'ico-templates';
+      let templates = [];
+      let activeTemplateId = null;
+
+      const templatesListEl = document.getElementById('templatesList');
+      const tplNameEl = document.getElementById('tplName');
+      const tplSectorEl = document.getElementById('tplSector');
+      const tplSubjectEl = document.getElementById('tplSubject');
+      const tplBodyEl = document.getElementById('tplBody');
+      const tplMsgEl = document.getElementById('tplMessage');
+      const navTemplatesCountEl = document.getElementById('navTemplatesCount');
+      const templatesCountLabelEl = document.getElementById('templatesCountLabel');
+      const pillTemplatesEl = document.getElementById('pillTemplates');
+      const dashTemplatesReadyEl = document.getElementById('dashTemplatesReady');
+      const dashTemplateMiniListEl = document.getElementById('dashTemplateMiniList');
+      const btnAddTemplate = document.getElementById('btnAddTemplate');
+      const btnSaveTemplate = document.getElementById('btnSaveTemplate');
+      const btnDeleteTemplate = document.getElementById('btnDeleteTemplate');
+      const btnExportTemplates = document.getElementById('btnExportTemplates');
+      const btnImportTemplates = document.getElementById('btnImportTemplates');
+      const tplImportInput = document.getElementById('tplImportInput');
+
+      // Outreach tracking (copy count)
+      const metricOutreachEl = document.getElementById('metricOutreach');
+      const OUTREACH_KEY = 'ico-outreach-count';
+      let outreachCount = 0;
+
+      function setOutreachMetric(val) {
+        if (!metricOutreachEl) return;
+        metricOutreachEl.textContent = String(val);
+      }
+
+      function loadOutreachCount() {
+        let val = 0;
+        try {
+          const raw = localStorage.getItem(OUTREACH_KEY);
+          if (raw) val = parseInt(raw, 10) || 0;
+        } catch {
+          val = 0;
+        }
+        outreachCount = val;
+        setOutreachMetric(outreachCount);
+      }
+
+      function incrementOutreachCount() {
+        outreachCount = (outreachCount || 0) + 1;
+        setOutreachMetric(outreachCount);
+        try {
+          localStorage.setItem(OUTREACH_KEY, String(outreachCount));
+        } catch {
+          // ignore
+        }
+      }
+
+      function copyTemplateBody(templateId) {
+        const tpl = templates.find(t => t.id === templateId);
+        if (!tpl || !tpl.body) {
+          showToast('Template has no body to copy.');
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(tpl.body)
+            .then(() => {
+              incrementOutreachCount();
+              showToast('Template copied. Paste into Gmail or Outlook.');
+            })
+            .catch(() => {
+              showToast('Could not access clipboard. You can still select and copy manually.');
+            });
+        } else {
+          showToast('Clipboard not available here. You can still select and copy manually.');
+        }
+      }
+
+      function loadTemplates() {
+        try {
+          const raw = localStorage.getItem(TEMPLATES_KEY);
+          templates = raw ? JSON.parse(raw) : [];
+        } catch {
+          templates = [];
+          showToast('Templates could not be loaded from storage.');
+        }
+        renderTemplates();
+      }
+
+      function saveTemplates() {
+        try {
+          localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates));
+        } catch {
+          showToast('Storage is limited in this browser. Templates may not be saved.');
+        }
+        renderTemplates();
+      }
+
+      function renderTemplates() {
+        templatesListEl.innerHTML = '';
+        dashTemplateMiniListEl.innerHTML = '';
+
+        templates.forEach(t => {
+          // Side list
+          const li = document.createElement('div');
+          li.className = 'list-item' + (t.id === activeTemplateId ? ' active' : '');
+          li.dataset.id = t.id;
+
+          const main = document.createElement('div');
+          main.className = 'list-item-main';
+          const name = document.createElement('div');
+          name.className = 'list-item-name';
+          name.textContent = t.name || '(No name)';
+          const meta = document.createElement('div');
+          meta.className = 'list-item-meta';
+          meta.textContent = (t.sector || 'No sector') + ' · Last used: ' + (t.lastUsed || 'never');
+          main.appendChild(name);
+          main.appendChild(meta);
+
+          const actions = document.createElement('div');
+          actions.className = 'list-item-actions';
+
+          const pill = document.createElement('div');
+          pill.className = 'list-item-pill';
+          pill.textContent = t.subject ? 'Subject set' : 'No subject';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'icon-btn';
+          copyBtn.textContent = '📋 Copy';
+          copyBtn.addEventListener('click', ev => {
+            ev.stopPropagation();
+            copyTemplateBody(t.id);
+          });
+
+          actions.appendChild(pill);
+          actions.appendChild(copyBtn);
+
+          li.appendChild(main);
+          li.appendChild(actions);
+
+          li.addEventListener('click', () => {
+            activeTemplateId = t.id;
+            fillEditor(t);
+            renderTemplates();
+          });
+
+          templatesListEl.appendChild(li);
+
+          // Dashboard mini list
+          const mini = document.createElement('div');
+          mini.className = 'template-mini-item';
+          const miniName = document.createElement('div');
+          miniName.className = 'template-mini-name';
+          miniName.textContent = t.name || '(No name)';
+
+          const miniActions = document.createElement('div');
+          miniActions.className = 'mini-actions';
+          const miniTag = document.createElement('div');
+          miniTag.className = 'template-mini-tag';
+          miniTag.textContent = t.sector || 'No sector';
+
+          const miniCopy = document.createElement('button');
+          miniCopy.type = 'button';
+          miniCopy.className = 'icon-btn';
+          miniCopy.textContent = 'Copy';
+          miniCopy.addEventListener('click', ev => {
+            ev.stopPropagation();
+            copyTemplateBody(t.id);
+          });
+
+          miniActions.appendChild(miniTag);
+          miniActions.appendChild(miniCopy);
+
+          mini.appendChild(miniName);
+          mini.appendChild(miniActions);
+          dashTemplateMiniListEl.appendChild(mini);
+        });
+
+        const count = templates.length;
+        navTemplatesCountEl.textContent = String(count);
+        templatesCountLabelEl.textContent = `${count} of 10 used`;
+        pillTemplatesEl.textContent = `${count} templates saved`;
+        dashTemplatesReadyEl.textContent = count;
+        updateWeeklySummary();
+      }
+
+      function clearEditor() {
+        activeTemplateId = null;
+        tplNameEl.value = '';
+        tplSectorEl.value = '';
+        tplSubjectEl.value = '';
+        tplBodyEl.value = '';
+        tplMsgEl.textContent = 'New template. Give it a name, sector, subject, and body.';
+      }
+
+      function fillEditor(t) {
+        tplNameEl.value = t.name || '';
+        tplSectorEl.value = t.sector || '';
+        tplSubjectEl.value = t.subject || '';
+        tplBodyEl.value = t.body || '';
+        tplMsgEl.textContent = 'Editing saved template.';
+      }
+
+      btnAddTemplate.addEventListener('click', () => {
+        if (templates.length >= 10) {
+          tplMsgEl.textContent = 'You already have 10 templates. Delete one to add a new.';
+          return;
+        }
+        clearEditor();
+      });
+
+      btnSaveTemplate.addEventListener('click', () => {
+        const name = tplNameEl.value.trim();
+        const sector = tplSectorEl.value;
+        const subject = tplSubjectEl.value.trim();
+        const body = tplBodyEl.value.trim();
+
+        if (!name || !body) {
+          tplMsgEl.textContent = 'Name and body are required.';
+          return;
+        }
+
+        const nowStr = new Date().toLocaleDateString();
+
+        if (activeTemplateId) {
+          templates = templates.map(t => {
+            if (t.id === activeTemplateId) {
+              return {
+                ...t,
+                name,
+                sector,
+                subject,
+                body,
+                lastUsed: nowStr
+              };
+            }
+            return t;
+          });
+        } else {
+          if (templates.length >= 10) {
+            tplMsgEl.textContent = 'You already have 10 templates. Delete one to add a new.';
+            return;
+          }
+          const id = 'tpl_' + Date.now();
+          templates.push({
+            id,
+            name,
+            sector,
+            subject,
+            body,
+            lastUsed: nowStr
+          });
+          activeTemplateId = id;
+        }
+
+        saveTemplates();
+        tplMsgEl.textContent = 'Template saved.';
+      });
+
+      btnDeleteTemplate.addEventListener('click', () => {
+        if (!activeTemplateId) {
+          tplMsgEl.textContent = 'Select a template first.';
+          return;
+        }
+        templates = templates.filter(t => t.id !== activeTemplateId);
+        activeTemplateId = null;
+        saveTemplates();
+        clearEditor();
+        tplMsgEl.textContent = 'Template deleted.';
+      });
+
+      // Export / import templates
+      btnExportTemplates.addEventListener('click', () => {
+        if (!templates.length) {
+          showToast('No templates to export yet.');
+          return;
+        }
+        const dataStr = JSON.stringify(templates, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sponsoros-templates.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Templates exported as JSON.');
+      });
+
+      btnImportTemplates.addEventListener('click', () => {
+        tplImportInput.click();
+      });
+
+      tplImportInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        // basic extension check for friendliness
+        if (!file.name.toLowerCase().endsWith('.json')) {
+          showToast('Please select a .json file exported from SponsorOS.');
+          tplImportInput.value = '';
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = evt => {
+          try {
+            const imported = JSON.parse(evt.target.result);
+            if (!Array.isArray(imported)) {
+              showToast('File format not recognised.');
+              return;
+            }
+            templates = imported.map(t => ({
+              id: t.id || ('tpl_' + Date.now() + '_' + Math.random().toString(16).slice(2)),
+              name: t.name || '',
+              sector: t.sector || '',
+              subject: t.subject || '',
+              body: t.body || '',
+              lastUsed: t.lastUsed || new Date().toLocaleDateString()
+            })).slice(0, 10); // keep max 10
+            saveTemplates();
+            showToast('Templates imported.');
+          } catch {
+            showToast('Could not read that file.');
+          } finally {
+            tplImportInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      loadTemplates();
+
+      // -----------------------------
+      // CV AI PLACEHOLDER
+      // -----------------------------
+      const cvLevelRow = document.getElementById('cvLevelRow');
+      const cvStyleRow = document.getElementById('cvStyleRow');
+      const cvJobTextEl = document.getElementById('cvJobText');
+      const cvSectorEl = document.getElementById('cvSector');
+      const cvOutputEl = document.getElementById('cvOutput');
+      const btnGenerateCvEl = document.getElementById('btnGenerateCv');
+
+      function togglePillGroup(container, attr, value) {
+        container.querySelectorAll('.pill-toggle').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset[attr] === value);
+        });
+      }
+
+      cvLevelRow.addEventListener('click', e => {
+        const btn = e.target.closest('.pill-toggle');
+        if (!btn) return;
+        togglePillGroup(cvLevelRow, 'level', btn.dataset.level);
+      });
+
+      cvStyleRow.addEventListener('click', e => {
+        const btn = e.target.closest('.pill-toggle');
+        if (!btn) return;
+        togglePillGroup(cvStyleRow, 'style', btn.dataset.style);
+      });
+
+      btnGenerateCvEl.addEventListener('click', () => {
+        const job = cvJobTextEl.value.trim();
+        const sector = cvSectorEl.value;
+        const levelBtn = cvLevelRow.querySelector('.pill-toggle.active');
+        const styleBtn = cvStyleRow.querySelector('.pill-toggle.active');
+        const level = levelBtn ? levelBtn.dataset.level : 'junior';
+        const style = styleBtn ? styleBtn.dataset.style : 'impact';
+
+        if (!job) {
+          cvOutputEl.textContent = 'Please paste a job description first.';
+          return;
+        }
+
+        let intro = 'Profile: ';
+        if (level === 'junior') intro += 'Early-career immigrant professional building a solid UK track record. ';
+        if (level === 'mid') intro += 'Experienced professional with strong delivery record in UK-style environments. ';
+        if (level === 'senior') intro += 'Senior specialist able to own projects end-to-end and mentor others. ';
+
+        intro += `Target sector: ${sector}.`;
+
+        let structure = '';
+        if (style === 'impact') {
+          structure = `
+Sections:
+• Contact details
+• 4–5 line summary focused on impact
+• Key skills (aligned to the job ad)
+• Experience (3–5 roles, bullet points = impact + metrics)
+• Education & certifications
+• Tools & tech
+• Volunteering / side projects (optional)`;
+        } else if (style === 'skills') {
+          structure = `
+Sections:
+• Contact details
+• 3–4 line skills summary
+• Skills clusters (Tech, Domain, Soft skills)
+• Selected experience (2–3 roles, short)
+• Education & certifications
+• Projects that show skill depth`;
+        } else {
+          structure = `
+Sections:
+• Contact details
+• 3–4 line hybrid summary (skills + impact)
+• Core skills
+• Experience (reverse chronological)
+• Education & certifications
+• Short “UK experience” call-out if relevant`;
+        }
+
+        const jobHint = `
+Job focus (short extract from your paste):
+“${job.slice(0, 320)}${job.length > 320 ? '...' : ''}”`;
+
+        const bullets = `
+How to tune your CV for this job:
+• Mirror 5–7 keywords from the job ad inside your skills section.
+• Move your strongest, most relevant experience higher on the page.
+• Turn duties into impact lines (what changed because you did the work).
+• Keep to 1–2 pages. For most UK roles, 2 pages is safe.
+• Make sure your UK work rights are clear but small (e.g. line under summary).`;
+
+        cvOutputEl.textContent = `${intro}
+
+${structure}
+
+${jobHint}
+
+${bullets}
+
+Next step:
+Paste this outline into Word, or into the AI assistant in the backend, and let it fill real bullet points based on your full CV.
+`;
+      });
+
+      // -----------------------------
+      // SECTORS DATA
+      // -----------------------------
+      const sectors = [
+        {
+          id: 'health',
+          name: 'Healthcare & NHS',
+          meta: 'High demand · Many sponsor routes',
+          roles: 'Nurses, Doctors, Data Analysts, Healthcare Assistants, Clinical Coders'
+        },
+        {
+          id: 'tech',
+          name: 'Tech & Software',
+          meta: 'Strong Skilled Worker demand',
+          roles: 'Software Engineers, DevOps, Data Scientists, Cloud Engineers, Product Managers'
+        },
+        {
+          id: 'eng',
+          name: 'Engineering & Construction',
+          meta: 'Infrastructure & energy projects',
+          roles: 'Civil Engineers, Structural Engineers, Project Engineers, BIM specialists'
+        },
+        {
+          id: 'finance',
+          name: 'Finance & Professional Services',
+          meta: 'London + regional hubs',
+          roles: 'Accountants, Business Analysts, Risk & Compliance, Audit'
+        },
+        {
+          id: 'care',
+          name: 'Social Care',
+          meta: 'Historic shortage roles',
+          roles: 'Senior Carers, Support Workers, Registered Managers'
+        },
+        {
+          id: 'logistics',
+          name: 'Logistics & Warehousing',
+          meta: 'E-commerce & supply chain',
+          roles: 'Operations Analysts, Warehouse Managers, Transport Planners'
+        },
+        {
+          id: 'education',
+          name: 'Education',
+          meta: 'Subject-specific demand',
+          roles: 'Teachers (STEM), Lecturers, Learning Technologists'
+        },
+        {
+          id: 'hospitality',
+          name: 'Hospitality',
+          meta: 'Selective sponsorship · large chains',
+          roles: 'Hotel Managers, Chefs, Operations & Revenue Analysts'
+        }
+      ];
+
+      const sectorGridEl = document.getElementById('sectorGrid');
+      const sectorChipsEl = document.getElementById('sectorChips');
+
+      function renderSectors(filterId) {
+        sectorGridEl.innerHTML = '';
+        sectors
+          .filter(s => filterId === 'all' || s.id === filterId)
+          .forEach(s => {
+            const card = document.createElement('div');
+            card.className = 'sector-card';
+            const name = document.createElement('div');
+            name.className = 'sector-name';
+            name.textContent = s.name;
+            const meta = document.createElement('div');
+            meta.className = 'sector-meta';
+            meta.textContent = s.meta;
+            const roles = document.createElement('div');
+            roles.className = 'sector-roles';
+            roles.textContent = `Typical roles: ${s.roles}.`;
+
+            card.appendChild(name);
+            card.appendChild(meta);
+            card.appendChild(roles);
+            sectorGridEl.appendChild(card);
+          });
+      }
+
+      sectorChipsEl.addEventListener('click', e => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        sectorChipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const id = chip.dataset.sector;
+        renderSectors(id);
+      });
+
+      renderSectors('all');
+
+      // -----------------------------
+      // PROFILE & CV UPLOAD (LOCAL ONLY)
+      // -----------------------------
+      const cvUploadBoxEl = document.getElementById('cvUploadBox');
+      const cvFileInputEl = document.getElementById('cvFileInput');
+      const cvUploadInfoEl = document.getElementById('cvUploadInfo');
+      const pillCvStatusEl = document.getElementById('pillCvStatus');
+
+      const visaTypeEl = document.getElementById('visaType');
+      const visaExpiryEl = document.getElementById('visaExpiry');
+      const visaInfoLineEl = document.getElementById('visaInfoLine');
+      const btnSaveVisaEl = document.getElementById('btnSaveVisa');
+
+      const visaLabelEl = document.getElementById('visaLabel');
+      const visaZoneEl = document.getElementById('visaZone');
+      const visaBarFillEl = document.getElementById('visaBarFill');
+      const pillVisaZoneEl = document.getElementById('pillVisaZone');
+
+      const summaryWeekTextEl = document.getElementById('summaryWeekText');
+      const weeklySummaryTextEl = document.getElementById('weeklySummaryText');
+      const btnMarkWeekDoneEl = document.getElementById('btnMarkWeekDone');
+
+      const checklistIds = [
+        'check-bank',
+        'check-ni',
+        'check-proof',
+        'check-gp',
+        'check-refs',
+        'check-email'
+      ];
+      const checklistSummaryEl = document.getElementById('checklistSummary');
+
+      const PROFILE_CV_KEY = 'ico-cv-meta';
+      const VISA_INFO_KEY = 'ico-visa-info';
+      const CHECKLIST_KEY = 'ico-checklist';
+      const WEEKLY_KEY = 'ico-weekly';
+      const ONBOARD_KEY = 'ico-onboarded';
+
+      function loadCvMeta() {
+        try {
+          const raw = localStorage.getItem(PROFILE_CV_KEY);
+          if (!raw) {
+            cvUploadInfoEl.textContent = 'No file chosen yet.';
+            pillCvStatusEl.textContent = 'No CV uploaded yet';
+            return;
+          }
+          const meta = JSON.parse(raw);
+          cvUploadInfoEl.textContent = `Saved: ${meta.name} (${meta.type || 'file'}) · ${meta.savedOn}`;
+          pillCvStatusEl.textContent = '1 CV saved on this device';
+        } catch {
+          cvUploadInfoEl.textContent = 'No file chosen yet.';
+          pillCvStatusEl.textContent = 'No CV uploaded yet';
+        }
+      }
+
+      cvUploadBoxEl.addEventListener('click', () => {
+        cvFileInputEl.click();
+      });
+
+      cvFileInputEl.addEventListener('change', () => {
+        const file = cvFileInputEl.files && cvFileInputEl.files[0];
+        if (!file) return;
+
+        const meta = {
+          name: file.name,
+          size: file.size,
+          type: file.type || 'CV file',
+          savedOn: new Date().toLocaleString()
+        };
+        try {
+          localStorage.setItem(PROFILE_CV_KEY, JSON.stringify(meta));
+        } catch {
+          showToast('Storage is limited in this browser. CV details may not be saved.');
+        }
+        loadCvMeta();
+      });
+
+      // -----------------------------
+      // VISA PLANNER + DASHBOARD BAR
+      // -----------------------------
+      function computeVisaZone(daysLeft) {
+        if (Number.isNaN(daysLeft)) return { zone: 'not-set', label: 'Visa zone: not set', className: '', width: 0 };
+
+        if (daysLeft >= 365) {
+          return {
+            zone: 'comfort',
+            label: 'Visa zone: Comfort (12+ months left)',
+            className: 'comfort',
+            width: 100
+          };
+        }
+        if (daysLeft >= 180) {
+          return {
+            zone: 'focus',
+            label: 'Visa zone: Focus (6–12 months left)',
+            className: 'focus',
+            width: 70
+          };
+        }
+        if (daysLeft > 0) {
+          return {
+            zone: 'urgent',
+            label: 'Visa zone: Urgent (under 6 months)',
+            className: 'urgent',
+            width: 40
+          };
+        }
+        return {
+          zone: 'expired',
+          label: 'Visa zone: Check status (date passed)',
+          className: 'urgent',
+          width: 10
+        };
+      }
+
+      function applyVisaInfo(info) {
+        if (!info || !info.expiry) {
+          visaLabelEl.textContent = 'Visa time left: not set';
+          visaZoneEl.textContent = 'Set your visa date in Profile';
+          visaZoneEl.className = 'visa-zone-pill';
+          visaBarFillEl.style.width = '0%';
+          visaBarFillEl.className = 'visa-bar-fill';
+          pillVisaZoneEl.textContent = 'Visa zone: not set';
+          return;
+        }
+
+        const today = new Date();
+        const expiry = new Date(info.expiry);
+        const diffMs = expiry.getTime() - today.getTime();
+        const daysLeft = Math.round(diffMs / (1000 * 60 * 60 * 24));
+
+        const zone = computeVisaZone(daysLeft);
+
+        let labelText = '';
+        if (Number.isNaN(daysLeft)) {
+          labelText = 'Visa time left: not set';
+        } else if (daysLeft < 0) {
+          labelText = `Visa date passed ${Math.abs(daysLeft)} day(s) ago (check status).`;
+        } else if (daysLeft === 0) {
+          labelText = 'Visa date is today.';
+        } else {
+          labelText = `Approx. ${daysLeft} day(s) left until visa date.`;
+        }
+
+        visaLabelEl.textContent = labelText;
+        visaZoneEl.textContent = zone.label;
+        visaZoneEl.className = 'visa-zone-pill ' + (zone.className || '');
+        visaBarFillEl.style.width = zone.width + '%';
+        visaBarFillEl.className = 'visa-bar-fill ' + (zone.className || '');
+        pillVisaZoneEl.textContent = zone.label.replace('Visa zone: ', 'Visa zone: ');
+      }
+
+      function loadVisaInfo() {
+        try {
+          const raw = localStorage.getItem(VISA_INFO_KEY);
+          if (!raw) {
+            applyVisaInfo(null);
+            return;
+          }
+          const info = JSON.parse(raw);
+          if (info.type) visaTypeEl.value = info.type;
+          if (info.expiry) visaExpiryEl.value = info.expiry;
+          visaInfoLineEl.textContent = 'Visa info loaded from this browser.';
+          applyVisaInfo(info);
+        } catch {
+          applyVisaInfo(null);
+        }
+      }
+
+      btnSaveVisaEl.addEventListener('click', () => {
+        const type = visaTypeEl.value;
+        const expiry = visaExpiryEl.value;
+        if (!type || !expiry) {
+          visaInfoLineEl.textContent = 'Please choose a visa type and date first.';
+          return;
+        }
+        const info = { type, expiry };
+        try {
+          localStorage.setItem(VISA_INFO_KEY, JSON.stringify(info));
+        } catch {
+          showToast('Storage is limited in this browser. Visa info may not be saved.');
+        }
+        visaInfoLineEl.textContent = 'Visa info saved on this device.';
+        applyVisaInfo(info);
+        updateWeeklySummary();
+      });
+
+      // -----------------------------
+      // CHECKLIST (ADMIN BASICS)
+      // -----------------------------
+      function loadChecklist() {
+        let checked = [];
+        try {
+          const raw = localStorage.getItem(CHECKLIST_KEY);
+          checked = raw ? JSON.parse(raw) : [];
+        } catch {
+          checked = [];
+        }
+
+        checklistIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.checked = checked.includes(id);
+        });
+
+        updateChecklistSummary();
+      }
+
+      function updateChecklistSummary() {
+        let count = 0;
+        checklistIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.checked) count += 1;
+        });
+        let msg = `${count} of ${checklistIds.length} basics ticked.`;
+        if (count === checklistIds.length) {
+          msg += ' Great – admin basics are covered.';
+        } else if (count >= 3) {
+          msg += ' You are over halfway there.';
+        }
+        checklistSummaryEl.textContent = msg;
+      }
+
+      checklistIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          const checked = checklistIds.filter(cid => {
+            const node = document.getElementById(cid);
+            return node && node.checked;
+          });
+          try {
+            localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checked));
+          } catch {
+            showToast('Storage is limited in this browser. Checklist may not be saved.');
+          }
+          updateChecklistSummary();
+          updateWeeklySummary();
+        });
+      });
+
+      // -----------------------------
+      // WEEKLY REVIEW
+      // -----------------------------
+      function loadWeeklyInfo() {
+        let data = { weeksDone: 0 };
+        try {
+          const raw = localStorage.getItem(WEEKLY_KEY);
+          if (raw) data = JSON.parse(raw);
+        } catch {
+          data = { weeksDone: 0 };
+        }
+        return data;
+      }
+
+      function saveWeeklyInfo(data) {
+        try {
+          localStorage.setItem(WEEKLY_KEY, JSON.stringify(data));
+        } catch {
+          // ignore
+        }
+      }
+
+      function updateWeeklySummary() {
+        const weekly = loadWeeklyInfo();
+        const templatesCount = templates.length || 0;
+
+        const textMain = weekly.weeksDone > 0
+          ? `You’ve logged ${weekly.weeksDone} week(s) as “done”. Keep focusing on a few strong, targeted applications.`
+          : 'Weekly review: not set yet. Aim for a few good applications, not 30 rushed ones.';
+
+        summaryWeekTextEl.textContent = textMain;
+
+        const second = templatesCount > 0
+          ? `You currently have ${templatesCount} template(s) saved. Reuse them instead of rewriting every email from scratch.`
+          : 'Once you have a few templates and CVs tuned, a short weekly check-in will appear here.';
+
+        weeklySummaryTextEl.textContent = second;
+
+        // Outreach metric: real count of copies
+        setOutreachMetric(outreachCount || 0);
+      }
+
+      btnMarkWeekDoneEl.addEventListener('click', () => {
+        const weekly = loadWeeklyInfo();
+        weekly.weeksDone = (weekly.weeksDone || 0) + 1;
+        saveWeeklyInfo(weekly);
+        updateWeeklySummary();
+      });
+
+      // -----------------------------
+      // JOB & EMAIL HELPER: VISA / SALARY FIT
+      // -----------------------------
+      const jobTitleFitEl = document.getElementById('jobTitleFit');
+      const jobSalaryFitEl = document.getElementById('jobSalaryFit');
+      const jobTextFitEl = document.getElementById('jobTextFit');
+      const btnCheckJobFitEl = document.getElementById('btnCheckJobFit');
+      const jobFitResultEl = document.getElementById('jobFitResult');
+
+      function parseSalary(value) {
+        if (!value) return NaN;
+        const cleaned = value.replace(/[^0-9.]/g, '');
+        return parseFloat(cleaned);
+      }
+
+      btnCheckJobFitEl.addEventListener('click', () => {
+        const title = jobTitleFitEl.value.trim() || 'this role';
+        const salaryVal = parseSalary(jobSalaryFitEl.value);
+        const snippet = (jobTextFitEl.value || '').trim();
+
+        if (!jobSalaryFitEl.value.trim()) {
+          jobFitResultEl.textContent = 'Please enter a rough salary so we can give a high-level view.';
+          return;
+        }
+
+        let band = '';
+        let notes = '';
+
+        if (Number.isNaN(salaryVal)) {
+          jobFitResultEl.textContent = 'Salary could not be read. Try entering just numbers, e.g. 38000.';
+          return;
+        }
+
+        if (salaryVal < 26000) {
+          band = 'on the low side';
+          notes = 'For many Skilled Worker roles, salaries below mid-20k can be challenging, depending on the occupation code.';
+        } else if (salaryVal < 35000) {
+          band = 'within a possible range';
+          notes = 'Mid-20k to mid-30k can work for some roles, but it depends heavily on job type, experience, and official salary tables.';
+        } else {
+          band = 'in a stronger range';
+          notes = 'This sits in a range that is often more competitive for skilled roles, though it still depends on official rules.';
+        }
+
+        const summaryLines = [];
+
+        summaryLines.push(`High-level view for ${title}:`);
+        summaryLines.push(`• Approx salary: £${salaryVal.toLocaleString()} per year – ${band}.`);
+        summaryLines.push(`• Comment: ${notes}`);
+        summaryLines.push('');
+        summaryLines.push('Things to double-check:');
+        summaryLines.push('• The official Skilled Worker salary tables on GOV.UK for the exact occupation code.');
+        summaryLines.push('• Whether the company is on the current sponsor list.');
+        summaryLines.push('• Any mention of “cannot sponsor” or “must already have right to work” in the advert.');
+        if (snippet) {
+          summaryLines.push('');
+          summaryLines.push('Short extract from the job text you pasted:');
+          summaryLines.push(`“${snippet.slice(0, 320)}${snippet.length > 320 ? '...' : ''}”`);
+        }
+        summaryLines.push('');
+        summaryLines.push('Reminder: This is guidance only, not legal or immigration advice.');
+
+        jobFitResultEl.textContent = summaryLines.join('\n');
+      });
+
+      // -----------------------------
+      // JOB & EMAIL HELPER: SCAM CHECK
+      // -----------------------------
+      const scamTextEl = document.getElementById('scamText');
+      const btnCheckScamEl = document.getElementById('btnCheckScam');
+      const scamResultEl = document.getElementById('scamResult');
+
+      btnCheckScamEl.addEventListener('click', () => {
+        const text = (scamTextEl.value || '').toLowerCase();
+        if (!text) {
+          scamResultEl.textContent = 'Paste a job ad or email first.';
+          return;
+        }
+
+        const signals = [
+          { key: 'upfront fee', label: 'Asking for money or “registration fees”.' },
+          { key: 'registration fee', label: 'Registration / processing fees requested.' },
+          { key: 'western union', label: 'Western Union or money transfer requests.' },
+          { key: 'moneygram', label: 'Money transfer services instead of normal payroll.' },
+          { key: 'crypto', label: 'Crypto payments mentioned in a job context.' },
+          { key: 'bitcoin', label: 'Crypto / bitcoin references.' },
+          { key: 'telegram', label: 'Telegram-only contact for a “job”.' },
+          { key: 'whatsapp only', label: 'WhatsApp-only communications for a formal job.' },
+          { key: 'no experience needed', label: '“No experience needed” + very high pay.' },
+          { key: 'guaranteed visa', label: '“Guaranteed visa” claims.' },
+          { key: '100% sponsorship', label: 'Over-confident sponsorship promises.' },
+          { key: 'work from home', label: 'Remote work plus unusual payment methods.' }
+        ];
+
+        const hits = signals.filter(s => text.includes(s.key));
+
+        let risk = 'Low to unknown risk';
+        if (hits.length === 1) risk = 'Medium risk – 1 red flag found';
+        if (hits.length >= 2) risk = 'High risk – multiple red flags found';
+
+        const lines = [];
+        lines.push(`Headline: ${risk}`);
+        lines.push('');
+        if (hits.length > 0) {
+          lines.push('Possible issues spotted:');
+          hits.forEach(h => {
+            lines.push(`• ${h.label}`);
+          });
+          lines.push('');
+        } else {
+          lines.push('No obvious scam phrases were detected, but this does NOT mean it is safe.');
+          lines.push('');
+        }
+        lines.push('Practical checks:');
+        lines.push('• Search the company name + “review” or “scam” online.');
+        lines.push('• Check if the domain uses a free email provider for “HR” (e.g. Gmail, Outlook).');
+        lines.push('• Be careful of offers that feel too good to be true, especially with fast timelines.');
+        lines.push('');
+        lines.push('Reminder: This is guidance only. Always trust your instinct and double-check with trusted sources.');
+
+        scamResultEl.textContent = lines.join('\n');
+      });
+
+      // -----------------------------
+      // PLAIN ENGLISH EXPLAINER
+      // -----------------------------
+      const plainTextInputEl = document.getElementById('plainTextInput');
+      const btnExplainPlainEl = document.getElementById('btnExplainPlain');
+      const plainResultEl = document.getElementById('plainResult');
+
+      btnExplainPlainEl.addEventListener('click', () => {
+        const text = (plainTextInputEl.value || '').trim();
+        if (!text) {
+          plainResultEl.textContent = 'Paste a long email or paragraph first.';
+          return;
+        }
+
+        const sentences = text
+          .replace(/\n+/g, ' ')
+          .split(/(?<=[.!?])\s+/)
+          .filter(Boolean);
+
+        const mainPoints = sentences.slice(0, 3);
+
+        const lines = [];
+        lines.push('Plain English view:');
+        lines.push('');
+        mainPoints.forEach((s, idx) => {
+          lines.push(`• Point ${idx + 1}: ${s}`);
+        });
+        lines.push('');
+        lines.push('What this usually means for you:');
+        lines.push('• Read any dates or deadlines carefully.');
+        lines.push('• Check if they are asking you to do something (send documents, reply, attend an interview).');
+        lines.push('• If anything feels unclear, reply with a short, polite question to clarify.');
+        lines.push('');
+        lines.push('This is a simple helper. A future version will use real AI to give a deeper summary.');
+
+        plainResultEl.textContent = lines.join('\n');
+      });
+
+      // -----------------------------
+      // INTERVIEW STORY BANK
+      // -----------------------------
+      const STORIES_KEY = 'ico-stories';
+      let stories = [];
+      let activeStoryId = null;
+
+      const storiesListEl = document.getElementById('storiesList');
+      const storyTitleEl = document.getElementById('storyTitle');
+      const storySkillEl = document.getElementById('storySkill');
+      const storyBodyEl = document.getElementById('storyBody');
+      const storyMessageEl = document.getElementById('storyMessage');
+      const storyQuestionsEl = document.getElementById('storyQuestions');
+      const btnAddStoryEl = document.getElementById('btnAddStory');
+      const btnSaveStoryEl = document.getElementById('btnSaveStory');
+      const btnDeleteStoryEl = document.getElementById('btnDeleteStory');
+      const storiesCountLabelEl = document.getElementById('storiesCountLabel');
+      const btnExportStoriesEl = document.getElementById('btnExportStories');
+      const btnImportStoriesEl = document.getElementById('btnImportStories');
+      const storiesImportInputEl = document.getElementById('storiesImportInput');
+
+      function loadStories() {
+        try {
+          const raw = localStorage.getItem(STORIES_KEY);
+          stories = raw ? JSON.parse(raw) : [];
+        } catch {
+          stories = [];
+        }
+        renderStories();
+      }
+
+      function saveStories() {
+        try {
+          localStorage.setItem(STORIES_KEY, JSON.stringify(stories));
+        } catch {
+          showToast('Storage is limited in this browser. Stories may not be saved.');
+        }
+        renderStories();
+      }
+
+      function renderStories() {
+        storiesListEl.innerHTML = '';
+        stories.forEach(st => {
+          const item = document.createElement('div');
+          item.className = 'list-item' + (st.id === activeStoryId ? ' active' : '');
+          item.dataset.id = st.id;
+
+          const main = document.createElement('div');
+          main.className = 'list-item-main';
+
+          const name = document.createElement('div');
+          name.className = 'list-item-name';
+          name.textContent = st.title || '(No title)';
+
+          const meta = document.createElement('div');
+          meta.className = 'list-item-meta';
+          const skillLabel = st.skill ? st.skillLabel || st.skill : 'No skill';
+          meta.textContent = `${skillLabel} · Saved: ${st.savedOn || 'n/a'}`;
+
+          main.appendChild(name);
+          main.appendChild(meta);
+
+          const actions = document.createElement('div');
+          actions.className = 'list-item-actions';
+          const pill = document.createElement('div');
+          pill.className = 'list-item-pill';
+          pill.textContent = 'Story saved';
+
+          actions.appendChild(pill);
+
+          item.appendChild(main);
+          item.appendChild(actions);
+
+          item.addEventListener('click', () => {
+            activeStoryId = st.id;
+            fillStoryEditor(st);
+            renderStories();
+          });
+
+          storiesListEl.appendChild(item);
+        });
+
+        storiesCountLabelEl.textContent = `${stories.length} saved`;
+        updateStoryQuestions();
+      }
+
+      function clearStoryEditor() {
+        activeStoryId = null;
+        storyTitleEl.value = '';
+        storySkillEl.value = '';
+        storyBodyEl.value = '';
+        storyMessageEl.textContent = 'New story. Keep it short and focused on what you did.';
+        storyQuestionsEl.textContent = 'When you pick a skill and save a story, suggested questions will show here.';
+      }
+
+      function fillStoryEditor(st) {
+        storyTitleEl.value = st.title || '';
+        storySkillEl.value = st.skill || '';
+        storyBodyEl.value = st.body || '';
+        storyMessageEl.textContent = 'Editing saved story.';
+        updateStoryQuestions();
+      }
+
+      function getSkillLabel(skill) {
+        switch (skill) {
+          case 'teamwork': return 'Teamwork';
+          case 'leadership': return 'Leadership';
+          case 'customer': return 'Customer service';
+          case 'problem': return 'Problem solving';
+          case 'data': return 'Data & analysis';
+          case 'adapt': return 'Adaptability';
+          case 'other': return 'Other';
+          default: return 'No skill';
+        }
+      }
+
+      function updateStoryQuestions() {
+        if (!activeStoryId) {
+          storyQuestionsEl.textContent = 'When you pick a skill and save a story, suggested questions will show here.';
+          return;
+        }
+        const st = stories.find(s => s.id === activeStoryId);
+        if (!st) {
+          storyQuestionsEl.textContent = 'When you pick a skill and save a story, suggested questions will show here.';
+          return;
+        }
+
+        const skill = st.skill;
+        const label = getSkillLabel(skill);
+        const lines = [];
+        lines.push(`Story focus: ${label}`);
+        lines.push('');
+        lines.push('Common interview questions this story can answer:');
+
+        if (skill === 'teamwork') {
+          lines.push('• Tell me about a time you worked as part of a team to achieve a goal.');
+          lines.push('• Describe a situation where you had to support a teammate under pressure.');
+        } else if (skill === 'leadership') {
+          lines.push('• Tell me about a time you took the lead on a project or piece of work.');
+          lines.push('• When have you had to influence others to move in the same direction?');
+        } else if (skill === 'customer') {
+          lines.push('• Tell me about a time you went above and beyond for a customer or user.');
+          lines.push('• Describe a time you handled a difficult customer or complaint.');
+        } else if (skill === 'problem') {
+          lines.push('• Tell me about a time you solved a difficult problem.');
+          lines.push('• Describe a situation where you had to quickly find a workaround.');
+        } else if (skill === 'data') {
+          lines.push('• Tell me about a time you used data to make a decision.');
+          lines.push('• Describe a situation where your analysis changed the outcome.');
+        } else if (skill === 'adapt') {
+          lines.push('• Tell me about a time you had to adapt to a big change at work or in life.');
+          lines.push('• Describe a situation where you learned something quickly in order to deliver.');
+        } else {
+          lines.push('• Tell me about a time you made a positive impact.');
+          lines.push('• Describe a situation you are proud of in your work or studies.');
+        }
+
+        lines.push('');
+        lines.push('Tip: Keep answers short (1–2 minutes) and focus on what changed because of you.');
+
+        storyQuestionsEl.textContent = lines.join('\n');
+      }
+
+      btnAddStoryEl.addEventListener('click', () => {
+        clearStoryEditor();
+      });
+
+      btnSaveStoryEl.addEventListener('click', () => {
+        const title = storyTitleEl.value.trim();
+        const skill = storySkillEl.value;
+        const body = storyBodyEl.value.trim();
+
+        if (!title || !body) {
+          storyMessageEl.textContent = 'Title and story are required.';
+          return;
+        }
+
+        const skillLabel = getSkillLabel(skill);
+        const nowStr = new Date().toLocaleDateString();
+
+        if (activeStoryId) {
+          stories = stories.map(s => {
+            if (s.id === activeStoryId) {
+              return {
+                ...s,
+                title,
+                skill,
+                skillLabel,
+                body,
+                savedOn: nowStr
+              };
+            }
+            return s;
+          });
+        } else {
+          const id = 'story_' + Date.now();
+          stories.push({
+            id,
+            title,
+            skill,
+            skillLabel,
+            body,
+            savedOn: nowStr
+          });
+          activeStoryId = id;
+        }
+
+        saveStories();
+        storyMessageEl.textContent = 'Story saved.';
+        updateStoryQuestions();
+      });
+
+      btnDeleteStoryEl.addEventListener('click', () => {
+        if (!activeStoryId) {
+          storyMessageEl.textContent = 'Select a story first.';
+          return;
+        }
+        stories = stories.filter(s => s.id !== activeStoryId);
+        activeStoryId = null;
+        saveStories();
+        clearStoryEditor();
+        storyMessageEl.textContent = 'Story deleted.';
+      });
+
+      // Export / import stories
+      btnExportStoriesEl.addEventListener('click', () => {
+        if (!stories.length) {
+          showToast('No stories to export yet.');
+          return;
+        }
+        const dataStr = JSON.stringify(stories, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sponsoros-stories.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Stories exported as JSON.');
+      });
+
+      btnImportStoriesEl.addEventListener('click', () => {
+        storiesImportInputEl.click();
+      });
+
+      storiesImportInputEl.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        if (!file.name.toLowerCase().endsWith('.json')) {
+          showToast('Please select a .json file exported from SponsorOS.');
+          storiesImportInputEl.value = '';
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = evt => {
+          try {
+            const imported = JSON.parse(evt.target.result);
+            if (!Array.isArray(imported)) {
+              showToast('File format not recognised.');
+              return;
+            }
+            stories = imported.map(s => ({
+              id: s.id || ('story_' + Date.now() + '_' + Math.random().toString(16).slice(2)),
+              title: s.title || '',
+              skill: s.skill || '',
+              skillLabel: s.skillLabel || getSkillLabel(s.skill || ''),
+              body: s.body || '',
+              savedOn: s.savedOn || new Date().toLocaleDateString()
+            }));
+            saveStories();
+            showToast('Stories imported.');
+          } catch {
+            showToast('Could not read that file.');
+          } finally {
+            storiesImportInputEl.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // -----------------------------
+      // ONBOARDING BANNER
+      // -----------------------------
+      const onboardBannerEl = document.getElementById('onboardBanner');
+      const btnOnboardDoneEl = document.getElementById('btnOnboardDone');
+
+      function initOnboarding() {
+        let done = false;
+        try {
+          done = localStorage.getItem(ONBOARD_KEY) === '1';
+        } catch {
+          done = false;
+        }
+        if (!done && onboardBannerEl) {
+          onboardBannerEl.style.display = 'flex';
+        }
+        if (btnOnboardDoneEl) {
+          btnOnboardDoneEl.addEventListener('click', () => {
+            if (onboardBannerEl) onboardBannerEl.style.display = 'none';
+            try {
+              localStorage.setItem(ONBOARD_KEY, '1');
+            } catch {
+              // ignore
+            }
+          });
+        }
+      }
+
+      // -----------------------------
+      // START PROJECT MODAL
+      // -----------------------------
+      const startProjectBtn = document.getElementById('startProjectBtn');
+      const contactModalEl = document.getElementById('contactModal');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+      function openModal() {
+        if (!contactModalEl) return;
+        contactModalEl.classList.add('active');
+        contactModalEl.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal() {
+        if (!contactModalEl) return;
+        contactModalEl.classList.remove('active');
+        contactModalEl.setAttribute('aria-hidden', 'true');
+      }
+
+      if (startProjectBtn) {
+        startProjectBtn.addEventListener('click', openModal);
+      }
+      if (modalCloseBtn) {
+        modalCloseBtn.addEventListener('click', closeModal);
+      }
+      if (contactModalEl) {
+        contactModalEl.addEventListener('click', e => {
+          if (e.target === contactModalEl) closeModal();
+        });
+      }
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      // -----------------------------
+      // INITIAL LOAD
+      // -----------------------------
+      loadCvMeta();
+      loadVisaInfo();
+      loadChecklist();
+      loadStories();
+      loadOutreachCount();
+      updateWeeklySummary();
+      initOnboarding();
+    })();
+  </script>
+</body>
+</html>
